@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b24">
+<title>Daitari Panda | Rental Manager</title>
+<style>
+:root{--green:#173c30;--gold:#f2b84b;--bg:#f3f5f4;--card:#fff;--text:#17231e;--muted:#68766f;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--green);color:#fff;padding:18px 16px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#d6e4dd;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}.panel,.card{background:var(--card);border-radius:14px;padding:15px;margin:0 0 14px;box-shadow:0 2px 10px #142b2410}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#f5f8f6;border-radius:11px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:20px;margin-top:5px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #d5ddd8;border-radius:9px;font-size:15px;background:#fff}
+button{border:0;border-radius:9px;padding:12px 14px;background:var(--green);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+button.secondary{background:#e7eee9;color:var(--green)}button.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px;padding-bottom:4px}.tabs button{white-space:nowrap;background:#e2e9e5;color:var(--green)}.tabs button.active{background:var(--green);color:#fff}
+.hidden{display:none!important}.row{border-top:1px solid #edf0ee;padding:11px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.row:first-child{border-top:0}.row small{display:block;color:var(--muted);margin-top:4px}.amount{font-weight:700;white-space:nowrap}.muted{color:var(--muted);font-size:13px}.error{color:var(--red);font-size:13px}.success{color:#187447;font-size:13px}
+#loginBox{max-width:430px;margin:28px auto}.notice{background:#fff7e6;border:1px solid #f0d79d;padding:11px;border-radius:9px;font-size:12px;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media print{header,.tabs,.no-print,button{display:none!important}body{background:#fff}.panel,.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><h1>🚜 DAITARI PANDA</h1><p>Construction & Equipment Rental · Management App</p></header>
+<main>
+<section id="loginBox" class="panel">
+<h2>Admin Login</h2>
+<p class="muted">Sign in using the admin email and password already created in Firebase Authentication.</p>
+<label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button id="loginBtn">Login</button></div><p id="loginMsg" class="error"></p>
+</section>
+<section id="app" class="hidden">
+<div class="actions no-print" style="justify-content:space-between;margin-bottom:12px"><span id="signedIn" class="muted"></span><button id="logoutBtn" class="secondary">Logout</button></div>
+<div class="tabs no-print">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="bookings">Bookings</button><button data-tab="expenses">Expenses</button><button data-tab="diesel">Diesel</button><button data-tab="attendance">Attendance</button>
+</div>
+<section id="dashboard" class="tabpage">
+<div class="panel"><h2>Business Overview</h2><div class="grid">
+<div class="stat"><small>Total Booking Value</small><strong id="totalRent">₹0</strong></div>
+<div class="stat"><small>Amount Received</small><strong id="received">₹0</strong></div>
+<div class="stat"><small>Payment Due</small><strong id="due">₹0</strong></div>
+<div class="stat"><small>Total Expenses</small><strong id="totalExpense">₹0</strong></div>
+</div><p class="muted" id="profitLine"></p><button class="secondary no-print" onclick="window.print()">Print Summary</button></div>
+<div class="panel"><h2>Recent Bookings</h2><div id="recentBookings" class="muted">Loading…</div></div>
+</section>
+<section id="bookings" class="tabpage hidden">
+<div class="panel"><h2>Add JCB Booking</h2>
+<div class="formgrid">
+<div><label>Customer name *</label><input id="bCustomer" placeholder="Customer name"></div>
+<div><label>Phone number</label><input id="bPhone" type="tel" placeholder="Phone"></div>
+<div><label>Work site / location</label><input id="bSite" placeholder="Site location"></div>
+<div><label>Booking date *</label><input id="bDate" type="date"></div>
+<div><label>Rate (₹)</label><input id="bRate" type="number" min="0" placeholder="e.g. 3500"></div>
+<div><label>Days / units</label><input id="bUnits" type="number" min="0" step="0.5" value="1"></div>
+<div><label>Amount received (₹)</label><input id="bPaid" type="number" min="0" value="0"></div>
+<div><label>Payment mode</label><select id="bMode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Credit</option></select></div>
+</div><label>Work details / notes</label><textarea id="bNotes" rows="2"></textarea>
+<div class="actions"><button id="saveBooking">Save Booking</button></div><p id="bookingMsg" class="success"></p>
+</div><div class="panel"><h2>Booking Records</h2><div id="bookingList" class="muted">Loading…</div></div>
+</section>
+<section id="expenses" class="tabpage hidden">
+<div class="panel"><h2>Add Expense</h2>
+<label>Date</label><input id="eDate" type="date"><label>Expense category</label><select id="eCategory"><option>Operator salary</option><option>Helper salary</option><option>Repair / maintenance</option><option>Transport</option><option>Fooding</option><option>Other</option></select>
+<label>Description</label><input id="eDesc" placeholder="Details"><label>Amount (₹)</label><input id="eAmount" type="number" min="0">
+<div class="actions"><button id="saveExpense">Save Expense</button></div><p id="expenseMsg" class="success"></p>
+</div><div class="panel"><h2>Expense Records</h2><div id="expenseList" class="muted">Loading…</div></div>
+</section>
+<section id="diesel" class="tabpage hidden">
+<div class="panel"><h2>Add Diesel Entry</h2>
+<label>Date</label><input id="dDate" type="date"><label>Litres</label><input id="dLitres" type="number" min="0" step="0.1"><label>Price per litre (₹)</label><input id="dPrice" type="number" min="0" step="0.01"><label>Machine / vehicle</label><input id="dMachine" value="JCB 3DX"><label>Notes</label><input id="dNotes" placeholder="Optional">
+<div class="actions"><button id="saveDiesel">Save Diesel Entry</button></div><p id="dieselMsg" class="success"></p>
+</div><div class="panel"><h2>Diesel Records</h2><div id="dieselList" class="muted">Loading…</div></div>
+</section>
+<section id="attendance" class="tabpage hidden">
+<div class="panel"><h2>Driver / Helper Attendance</h2>
+<label>Date</label><input id="aDate" type="date"><label>Staff name</label><input id="aName" placeholder="Driver / helper name"><label>Role</label><select id="aRole"><option>Operator</option><option>Helper</option><option>Mechanic</option><option>Other</option></select><label>Status</label><select id="aStatus"><option>Present</option><option>Absent</option><option>Half day</option></select><label>Daily wage (₹)</label><input id="aWage" type="number" min="0">
+<div class="actions"><button id="saveAttendance">Save Attendance</button></div><p id="attendanceMsg" class="success"></p>
+</div><div class="panel"><h2>Attendance Records</h2><div id="attendanceList" class="muted">Loading…</div></div>
+</section>
+<div class="notice">Important: This first version saves records to Firebase Firestore. Create a Firestore database and apply the security rules provided with this app before entering real business data. Do not share your password.</div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDYLKxAkg3UbqB1jnGDzJbfvAw9tzMxjeQ",
+  authDomain: "daitari-panda-jcb.firebaseapp.com",
+  projectId: "daitari-panda-jcb",
+  storageBucket: "daitari-panda-jcb.firebasestorage.app",
+  messagingSenderId: "751081841795",
+  appId: "1:751081841795:web:e24e32c3c1e60072e067b6",
+  measurementId: "G-CWWHPGVQ9H"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=new Date().toISOString().slice(0,10);
+['bDate','eDate','dDate','aDate'].forEach(id=>$(id).value=today);
+let records={bookings:[],expenses:[],diesel:[],attendance:[]};
+function msg(id,text,cls='success'){const el=$(id);el.textContent=text;el.className=cls;}
+$('loginBtn').onclick=async()=>{msg('loginMsg','Signing in…','muted');try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);msg('loginMsg','');}catch(e){msg('loginMsg',e.message,'error');}};
+$('logoutBtn').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async user=>{
+ $('loginBox').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);
+ if(user){$('signedIn').textContent='Signed in: '+user.email;await loadAll();}
+});
+async function loadAll(){
+ for(const col of Object.keys(records)){
+  try{const snap=await db.collection(col).orderBy('createdAt','desc').limit(100).get();records[col]=snap.docs.map(d=>({id:d.id,...d.data()}));}
+  catch(e){records[col]=[];console.error(col,e);}
+ }
+ renderAll();
+}
+function addRow(container,title,detail,amount,id,col){
+ const wrap=$(container);const row=document.createElement('div');row.className='row';
+ const left=document.createElement('div'),right=document.createElement('div');left.textContent=title;
+ const small=document.createElement('small');small.textContent=detail||'';left.appendChild(small);
+ const val=document.createElement('div');val.className='amount';val.textContent=amount||'';
+ right.appendChild(val);
+ const del=document.createElement('button');del.className='danger no-print';del.textContent='Delete';del.style.marginTop='6px';del.onclick=()=>deleteRecord(col,id);right.appendChild(del);
+ row.append(left,right);wrap.appendChild(row);
+}
+async function deleteRecord(col,id){if(!confirm('Delete this record?'))return;try{await db.collection(col).doc(id).delete();await loadAll();}catch(e){alert(e.message);}}
+function renderAll(){
+ const rent=records.bookings.reduce((s,x)=>s+Number(x.total||0),0),paid=records.bookings.reduce((s,x)=>s+Number(x.paid||0),0);
+ const exp=records.expenses.reduce((s,x)=>s+Number(x.amount||0),0)+records.diesel.reduce((s,x)=>s+Number(x.total||0),0);
+ $('totalRent').textContent=money(rent);$('received').textContent=money(paid);$('due').textContent=money(Math.max(0,rent-paid));$('totalExpense').textContent=money(exp);$('profitLine').textContent='Cash received minus recorded expenses: '+money(paid-exp)+' (before other costs/taxes).';
+ $('recentBookings').innerHTML='';$('bookingList').innerHTML='';$('expenseList').innerHTML='';$('dieselList').innerHTML='';$('attendanceList').innerHTML='';
+ if(!records.bookings.length)$('bookingList').textContent='No bookings yet.';
+ records.bookings.forEach(x=>{addRow('bookingList',x.customer||'Customer',`${x.date||''} · ${x.site||''} · ${x.phone||''} · Paid ${money(x.paid)} · Due ${money(Number(x.total||0)-Number(x.paid||0))}`,money(x.total),x.id,'bookings');});
+ records.bookings.slice(0,5).forEach(x=>addRow('recentBookings',x.customer||'Customer',x.date||'',money(x.total),x.id,'bookings'));
+ if(!records.expenses.length)$('expenseList').textContent='No expenses yet.';
+ records.expenses.forEach(x=>addRow('expenseList',x.category||'Expense',`${x.date||''} · ${x.description||''}`,money(x.amount),x.id,'expenses'));
+ if(!records.diesel.length)$('dieselList').textContent='No diesel entries yet.';
+ records.diesel.forEach(x=>addRow('dieselList',`${x.machine||'Machine'} · ${x.litres||0} L`,`${x.date||''} · ${x.notes||''}`,money(x.total),x.id,'diesel'));
+ if(!records.attendance.length)$('attendanceList').textContent='No attendance entries yet.';
+ records.attendance.forEach(x=>addRow('attendanceList',`${x.name||''} (${x.role||''})`,`${x.date||''} · ${x.status||''} · Wage ${money(x.wage)}`,money(x.wage),x.id,'attendance'));
+}
+async function save(col,data,msgId){try{await db.collection(col).add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:auth.currentUser.uid});msg(msgId,'Saved successfully.');await loadAll();}catch(e){msg(msgId,e.message,'error');}}
+$('saveBooking').onclick=()=>{const customer=$('bCustomer').value.trim(),rate=Number($('bRate').value),units=Number($('bUnits').value||1),paid=Number($('bPaid').value||0);if(!customer||!$('bDate').value){msg('bookingMsg','Enter customer name and booking date.','error');return;}const total=rate*units;if(paid>total){msg('bookingMsg','Received amount cannot exceed total booking value.','error');return;}save('bookings',{customer,phone:$('bPhone').value,site:$('bSite').value,date:$('bDate').value,rate,units,paid,total,mode:$('bMode').value,notes:$('bNotes').value},'bookingMsg');};
+$('saveExpense').onclick=()=>{const amount=Number($('eAmount').value);if(!amount||!$('eDate').value){msg('expenseMsg','Enter date and amount.','error');return;}save('expenses',{date:$('eDate').value,category:$('eCategory').value,description:$('eDesc').value,amount},'expenseMsg');};
+$('saveDiesel').onclick=()=>{const litres=Number($('dLitres').value),price=Number($('dPrice').value);if(!litres||!price||!$('dDate').value){msg('dieselMsg','Enter date, litres and price.','error');return;}save('diesel',{date:$('dDate').value,litres,price,total:litres*price,machine:$('dMachine').value,notes:$('dNotes').value},'dieselMsg');};
+$('saveAttendance').onclick=()=>{if(!$('aName').value.trim()||!$('aDate').value){msg('attendanceMsg','Enter staff name and date.','error');return;}save('attendance',{date:$('aDate').value,name:$('aName').value.trim(),role:$('aRole').value,status:$('aStatus').value,wage:Number($('aWage').value||0)},'attendanceMsg');};
+document.querySelectorAll('.tabs button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tabpage').forEach(p=>p.classList.add('hidden'));$(btn.dataset.tab).classList.remove('hidden');});
+</script>
+</body></html>
